@@ -1,0 +1,18 @@
+{
+    "KPackageStructure": "Plasma/Applet",
+    "KPlugin": {
+        "Authors": [{ "Name": "crojasaragonez" }],
+        "BugReportUrl": "https://github.com/crojasaragonez/kde-tinyasr/issues",
+        "Category": "Accessibility",
+        "Description": "Speak and get the text in any application, transcribed on this computer",
+        "Description[es]": "Hable y obtenga el texto en cualquier aplicación, transcrito en esta computadora",
+        "Icon": "audio-input-microphone",
+        "Id": "io.github.crojasaragonez.tinyasr",
+        "License": "MIT",
+        "Name": "Voice Dictation (TinyASR)",
+        "Name[es]": "Dictado por voz (TinyASR)",
+        "Version": "0.1.0",
+        "Website": "https://github.com/crojasaragonez/kde-tinyasr"
+    },
+    "X-Plasma-API-Minimum-Version": "6.0"
+}
