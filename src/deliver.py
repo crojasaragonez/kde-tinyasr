@@ -1,6 +1,6 @@
-"""Copies the text on standard input and, if asked, pastes it in the active window.
+"""Copies the text on standard input and pastes it in the active window.
 
-    deliver.py <paste|copy|authorize> <file for the permission's token>
+    deliver.py <paste|authorize> <file for the permission's token>
 
 Klipper holds the text. The paste is Shift+Insert, pressed through the desktop
 portal for remote control: KDE asks for permission once, for the keyboard only.
@@ -79,12 +79,11 @@ def main():
             text = sys.stdin.read()
             unwrap_msg(bus.send_and_get_reply(
                 new_method_call(KLIPPER, "setClipboardContents", "s", (text,)), timeout=5))
-        if finish != "copy":
-            try:
-                press_paste(bus, token_file, press=finish == "paste")
-            except Exception as error:
-                print(f"{type(error).__name__}: {error}", file=sys.stderr)
-                sys.exit(7)
+        try:
+            press_paste(bus, token_file, press=finish == "paste")
+        except Exception as error:
+            print(f"{type(error).__name__}: {error}", file=sys.stderr)
+            sys.exit(7)
 
 
 main()
