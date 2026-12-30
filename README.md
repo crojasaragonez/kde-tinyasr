@@ -2,11 +2,9 @@
 
 [Español](README.es.md)
 
-A KDE Plasma widget to dictate in any application. Press a shortcut, speak, press it again, and the text is pasted where your cursor is: Slack, the browser, a terminal, anything.
+Dictate in any application on KDE Plasma, as if you were typing. Press `Meta+Z`, speak, press it again, and the text appears where your cursor is: Slack, the browser, a terminal, anything. There is no window or widget, only the shortcut.
 
 Speech is turned into text on your own computer by [TinyASR](https://github.com/dkaraush/tinyasr), a small open-source model. Your audio is not uploaded, and each recording is deleted once it has been transcribed.
-
-![The widget while recording, and with the text it heard](docs/screenshot.png)
 
 > Unofficial project, not affiliated with KDE or with the authors of TinyASR.
 
@@ -14,62 +12,56 @@ Speech is turned into text on your own computer by [TinyASR](https://github.com/
 
 - **KDE Plasma 6** with PipeWire. Tested on Plasma 6.8 (Wayland, openSUSE Tumbleweed).
 - **[uv](https://docs.astral.sh/uv/)**, or Python 3.11 to 3.14 with `venv`.
-- The commands `pw-record` and `curl`. `pw-record` comes with PipeWire, on some distributions in a separate package (`pipewire-bin` on Debian and Ubuntu, `pipewire-utils` on Fedora, `pipewire-tools` on openSUSE).
+- The commands `pw-record`, `curl` and `notify-send`. `pw-record` comes with PipeWire, on some distributions in a separate package (`pipewire-bin` on Debian and Ubuntu, `pipewire-utils` on Fedora, `pipewire-tools` on openSUSE). `notify-send` comes in `libnotify-bin` on Debian and Ubuntu, `libnotify` on Fedora and `libnotify-tools` on openSUSE.
 
 ## Install
 
-1. Download the `.plasmoid` file from the [latest release](https://github.com/crojasaragonez/kde-tinyasr/releases/latest) and install it:
+```bash
+git clone https://github.com/crojasaragonez/kde-tinyasr.git
+cd kde-tinyasr
+./install.sh en   # or es, it, pt: the language you speak
+```
 
-   ```bash
-   kpackagetool6 --type Plasma/Applet --install kde-tinyasr-*.plasmoid
-   ```
+It downloads about 100 MB, once, and sets `Meta+Z` as the shortcut. If something else already uses `Meta+Z`, it says so and leaves it alone.
 
-2. Right-click the panel, choose **Add or Manage Widgets…**, and add **Voice Dictation (TinyASR)**.
-3. Click the microphone and choose **Install TinyASR**. It downloads about 100 MB, once.
-4. Right-click the microphone, open its settings and set a shortcut under **Keyboard Shortcuts**, such as `Meta+Z`.
+KDE asks for permission to control the keyboard. It is used only to press Shift+Insert, which pastes. If you refuse it, the text is only copied.
 
-The first time it pastes, KDE asks for permission to control the keyboard. It is used only to press Shift+Insert, which pastes. You can refuse it and turn off pasting in the settings: the text is then only copied.
+If you used the widget from version 0.1.0, remove it with `kpackagetool6 --type Plasma/Applet --remove io.github.crojasaragonez.tinyasr`.
 
 ## Use
 
-| Action | How |
-|---|---|
-| Start or finish dictating | your shortcut, or click the microphone |
-| See the last dictation | middle-click the microphone |
-| Change the language, or copy without pasting | the widget's settings |
+1. Put the cursor where you want the text.
+2. Press `Meta+Z` and speak. A notification stays on screen while it records.
+3. Press `Meta+Z` again. The text is pasted in the active window.
 
-The languages are English, Spanish, Italian and Portuguese. English and Spanish are the ones we have tried. A recording stops by itself after 10 minutes.
+The languages are English, Spanish, Italian and Portuguese. English and Spanish are the ones we have tried. To change it, run `./install.sh` again with another one. A recording stops by itself after 10 minutes.
 
-The text is pasted in the window that is active when the transcription ends. It also stays in the clipboard and its history.
+To use another shortcut, change **Voice Dictation (TinyASR)** in System Settings, under Keyboard > Shortcuts.
+
+The text replaces what was in the clipboard; what you had copied before is still in the clipboard history.
+
+## Update
+
+```bash
+git pull
+./install.sh en   # the language you speak
+```
 
 ## Uninstall
 
-Remove the widget from the panel, then:
-
 ```bash
-kpackagetool6 --type Plasma/Applet --remove io.github.crojasaragonez.tinyasr
-rm -r ~/.local/share/kde-tinyasr
+./uninstall.sh
 ```
 
 ## What it downloads and runs
 
-**Install TinyASR** runs [`setup.sh`](package/contents/code/setup.sh). It downloads a fixed revision of the model from Hugging Face, checks each file's SHA-256, and installs `numpy`, `ai-edge-litert` and `jeepney` from PyPI in a folder of its own, `~/.local/share/kde-tinyasr`. Nothing needs root.
+`install.sh` runs [`setup.sh`](src/setup.sh), which downloads a fixed revision of the model from Hugging Face, checks each file's SHA-256, and installs `numpy`, `ai-edge-litert` and `jeepney` from PyPI in a folder of its own, `~/.local/share/kde-tinyasr`. Nothing needs root.
 
 After that, `dictate.sh` records with `pw-record`, `transcribe.py` runs the model on the CPU, and `deliver.py` copies the text with Klipper and pastes it through the desktop portal.
 
-## Development
-
-```bash
-./build.sh   # needs gettext and zip
-kpackagetool6 --type Plasma/Applet --upgrade dist/*.plasmoid
-plasmawindowed io.github.crojasaragonez.tinyasr
-```
-
-Translations are in `po/`. To add one, copy `es.po` to your language's code and translate it.
-
 ## Credits and licenses
 
-The code in this repository is under the [MIT license](LICENSE). It does not include TinyASR; the widget downloads it from its publishers, under their own licenses:
+The code in this repository is under the [MIT license](LICENSE). It does not include TinyASR; the installer downloads it from its publishers, under their own licenses:
 
 - [TinyASR](https://github.com/dkaraush/tinyasr), the original model and library: GPL-3.0-or-later.
 - [TinyASR for LiteRT](https://huggingface.co/litert-community/TinyASR), the version used here: listed as Apache-2.0.
